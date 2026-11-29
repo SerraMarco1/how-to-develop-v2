@@ -1,6 +1,6 @@
 {
  "formato": 1,
- "aggiornato": "2026-11-28T10:19:51.045Z",
+ "aggiornato": "2026-11-29T08:12:26.070Z",
  "lezioniNelPiano": 179,
  "lezioni": [
   {
@@ -1370,6 +1370,15 @@
    "file": "lezioni/f09-3d-basi/progetto-percorso-1.json",
    "sha256": "bc7d186e542f2cfdd529e5b8d6326813b0f9c1df3c6c8abcd3bcb17b4305290d",
    "byte": 24845
+  },
+  {
+   "slug": "progetto-percorso-2",
+   "numero": "9.14",
+   "titolo": "Progetto «Percorso a ostacoli» – tappa 2: il percorso",
+   "versione": 1,
+   "file": "lezioni/f09-3d-basi/progetto-percorso-2.json",
+   "sha256": "b7e99dc36152469181e739836cb1225822bb13fb60fd2a7bb4cf3adf7c9f4631",
+   "byte": 52120
   }
  ],
  "documentazione": {

@@ -1,0 +1,16 @@
+{
+ "n": 15,
+ "quando": "2026-11-29T08:12:26.064Z",
+ "pezzo": "ripasso",
+ "azione": "scrittura",
+ "esito": "ok",
+ "titolo": "Ripasso: voci per il ripasso a intervalli",
+ "spiegazione": "5 voci eseguite in Godot, con le risposte calcolate: (4.0, 0.0, 0.0) · 0.5 · -4.9 · true · 5.0",
+ "richieste": 2,
+ "durataMs": 24054,
+ "dati": null,
+ "chiamate": [
+  "gemini-flash-lite-latest: risposta in 16 s (2829 → 943 token)",
+  "gemini-flash-lite-latest: risposta in 4 s (3831 → 943 token)"
+ ]
+}
