@@ -35,6 +35,12 @@
   }
  },
  "scrittoriApprovati": [],
- "corsoFermo": null,
- "prossimoTentativo": 1795940822350
+ "corsoFermo": {
+  "slug": "progetto-percorso-3",
+  "motivo": "contenuto",
+  "messaggio": "Il test non supera i controlli e non c'è un esercizio riuscito da usare come prova",
+  "dal": "2026-11-29T08:42:58.999Z",
+  "segnalazione": 1
+ },
+ "prossimoTentativo": null
 }
