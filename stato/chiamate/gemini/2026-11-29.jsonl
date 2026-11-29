@@ -1,2 +1,4 @@
 {"quando":1795939271191,"modello":"gemini-flash-latest","ruolo":"scrittore","slug":"progetto-percorso-2","ok":true,"contata":true,"durataMs":419815,"tokenInput":13316,"tokenOutput":7219,"ragionamento":29809}
 {"quando":1795939693868,"modello":"gemini-flash-lite-latest","ruolo":"ritocco","slug":"progetto-percorso-2","ok":true,"contata":true,"durataMs":31177,"tokenInput":14662,"tokenOutput":7861,"ragionamento":10285}
+{"quando":1795939748383,"modello":"gemini-flash-latest","ruolo":"scrittore","slug":"progetto-percorso-2","ok":false,"contata":true,"durataMs":1429,"errore":"HTTP 503: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."}
+{"quando":1795939749816,"modello":"gemini-3.6-flash","ruolo":"scrittore","slug":"progetto-percorso-2","ok":true,"contata":true,"durataMs":124834,"tokenInput":14710,"tokenOutput":7855,"ragionamento":4128}
