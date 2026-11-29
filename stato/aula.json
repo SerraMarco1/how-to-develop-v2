@@ -1,11 +1,7 @@
 {
- "aggiornato": "2026-11-29T08:28:41.126Z",
- "stato": "lavora",
- "lezione": {
-  "slug": "progetto-percorso-3",
-  "numero": "9.15",
-  "titolo": "Progetto «Percorso a ostacoli» – tappa 3: gioco completo"
- },
- "messaggio": "Sta scrivendo la lezione 9.15 «Progetto «Percorso a ostacoli» – tappa 3: gioco completo».",
+ "aggiornato": "2026-11-29T08:42:59.055Z",
+ "stato": "ferma",
+ "lezione": null,
+ "messaggio": "Si è fermata sulla lezione «progetto-percorso-3»: serve un intervento (segnalazione n. 1 su GitHub). Le lezioni già pronte restano disponibili.",
  "riprende": null
 }
