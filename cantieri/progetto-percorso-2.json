@@ -86,7 +86,9 @@
    "genere": "da-zero",
    "correzioni": 0,
    "semplificato": false,
-   "problemi": [],
+   "problemi": [
+    "nome dell'editor sbagliato — \"pannello Node\": in Godot 4.7 non c'è un pannello Node: i segnali del nodo selezionato stanno nella scheda **Signals**, accanto a **Inspector**"
+   ],
    "modelli": [
     "gemini/gemini-flash-latest"
    ]
