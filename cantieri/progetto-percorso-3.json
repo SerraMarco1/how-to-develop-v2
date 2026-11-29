@@ -49,6 +49,30 @@
     "soluzione": {
      "file": [
       {
+       "percorso": "player.tscn",
+       "contenuto": "[gd_scene load_steps=5 format=3]\n\n[ext_resource type=\"Script\" path=\"res://player.gd\" id=\"1_player\"]\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_1\"]\nradius = 0.4\nheight = 1.8\n\n[sub_resource type=\"CapsuleMesh\" id=\"CapsuleMesh_1\"]\nradius = 0.4\nheight = 1.8\n\n[node name=\"Player\" type=\"CharacterBody3D\"]\nscript = ExtResource(\"1_player\")\n\n[node name=\"CollisionShape3D\" type=\"CollisionShape3D\" parent=\".\"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)\nshape = SubResource(\"CapsuleShape3D_1\")\n\n[node name=\"MeshInstance3D\" type=\"MeshInstance3D\" parent=\".\"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)\nmesh = SubResource(\"CapsuleMesh_1\")\n\n[node name=\"SpringArm3D\" type=\"SpringArm3D\" parent=\".\"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)\nspring_length = 3.0\nmargin = 0.2\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\"SpringArm3D\"]\ncurrent = true\n"
+      },
+      {
+       "percorso": "player.gd",
+       "contenuto": "extends CharacterBody3D\n\nconst SPEED := 5.0\nconst JUMP_VELOCITY := 4.5\nconst MOUSE_SENSITIVITY := 0.003\n\n@onready var spring_arm: SpringArm3D = $SpringArm3D\n\nvar gravity: float = ProjectSettings.get_setting(\"physics/3d/default_gravity\")\nvar respawn_position: Vector3 = Vector3.ZERO\n\n\nfunc _ready() -> void:\n\tInput.mouse_mode = Input.MOUSE_MODE_CAPTURED\n\trespawn_position = global_position\n\n\nfunc _unhandled_input(event: InputEvent) -> void:\n\tif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:\n\t\tif spring_arm:\n\t\t\tspring_arm.rotate_y(-event.relative.x * MOUSE_SENSITIVITY)\n\t\t\tspring_arm.rotation.x -= event.relative.y * MOUSE_SENSITIVITY\n\t\t\tspring_arm.rotation.x = clampf(spring_arm.rotation.x, deg_to_rad(-80.0), deg_to_rad(30.0))\n\tif event.is_action_pressed(\"ui_cancel\"):\n\t\tInput.mouse_mode = Input.MOUSE_MODE_VISIBLE\n\n\nfunc respawn() -> void:\n\tvelocity = Vector3.ZERO\n\tglobal_position = respawn_position\n\n\nfunc _physics_process(delta: float) -> void:\n\tif global_position.y < -10.0:\n\t\trespawn()\n\t\treturn\n\n\tif not is_on_floor():\n\t\tvelocity.y -= gravity * delta\n\n\tif Input.is_action_just_pressed(\"jump\") and is_on_floor():\n\t\tvelocity.y = JUMP_VELOCITY\n\n\tvar input_dir := Input.get_vector(\"move_left\", \"move_right\", \"move_forward\", \"move_backward\")\n\tvar arm_basis := transform.basis\n\tif spring_arm:\n\t\tarm_basis = spring_arm.global_transform.basis\n\n\tvar forward := -arm_basis.z\n\tvar right := arm_basis.x\n\tforward.y = 0.0\n\tright.y = 0.0\n\tforward = forward.normalized()\n\tright = right.normalized()\n\n\tvar direction := (forward * -input_dir.y + right * input_dir.x).normalized()\n\n\tif direction != Vector3.ZERO:\n\t\tvelocity.x = direction.x * SPEED\n\t\tvelocity.z = direction.z * SPEED\n\t\tvar target_angle := atan2(-direction.x, -direction.z)\n\t\trotation.y = rotate_toward(rotation.y, target_angle, delta * 10.0)\n\telse:\n\t\tvelocity.x = move_toward(velocity.x, 0.0, SPEED)\n\t\tvelocity.z = move_toward(velocity.z, 0.0, SPEED)\n\n\tmove_and_slide()\n"
+      },
+      {
+       "percorso": "moving_platform.gd",
+       "contenuto": "extends AnimatableBody3D\n\n@export var move_distance: float = 4.0\n@export var speed: float = 2.0\n\nvar _start_position: Vector3\nvar _direction: float = 1.0\n\n\nfunc _ready() -> void:\n\tadd_to_group(\"moving_platforms\")\n\t_start_position = global_position\n\n\nfunc _physics_process(delta: float) -> void:\n\tif global_position.x >= _start_position.x + move_distance:\n\t\t_direction = -1.0\n\telif global_position.x <= _start_position.x - move_distance:\n\t\t_direction = 1.0\n\n\tvar velocity_x := _direction * speed\n\tconstant_linear_velocity = Vector3(velocity_x, 0.0, 0.0)\n\tglobal_position.x += velocity_x * delta\n"
+      },
+      {
+       "percorso": "spinner.gd",
+       "contenuto": "extends AnimatableBody3D\n\n@export var rotation_speed: float = 2.0\n\n\nfunc _ready() -> void:\n\tadd_to_group(\"spinners\")\n\n\nfunc _physics_process(delta: float) -> void:\n\trotate_y(rotation_speed * delta)\n\tconstant_angular_velocity = Vector3(0.0, rotation_speed, 0.0)\n"
+      },
+      {
+       "percorso": "checkpoint.gd",
+       "contenuto": "extends Area3D\n\n\nfunc _ready() -> void:\n\tadd_to_group(\"checkpoints\")\n\tbody_entered.connect(_on_body_entered)\n\n\nfunc _on_body_entered(body: Node3D) -> void:\n\tif body is CharacterBody3D and \"respawn_position\" in body:\n\t\tbody.set(\"respawn_position\", global_position)\n"
+      },
+      {
+       "percorso": "collectible.gd",
+       "contenuto": "extends Area3D\n\n@export var rotation_speed: float = 2.0\n\n\nfunc _ready() -> void:\n\tadd_to_group(\"collectibles\")\n\tbody_entered.connect(_on_body_entered)\n\n\nfunc _process(delta: float) -> void:\n\trotate_y(rotation_speed * delta)\n\n\nfunc _on_body_entered(body: Node3D) -> void:\n\tif body is CharacterBody3D:\n\t\tqueue_free()\n"
+      },
+      {
        "percorso": "menu.tscn",
        "contenuto": "[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://menu.gd\" id=\"1_menu\"]\n\n[node name=\"Menu\" type=\"Control\"]\nlayout_mode = 3\nanchors_preset = 15\nanchor_right = 1.0\nanchor_bottom = 1.0\ngrow_horizontal = 2\ngrow_vertical = 2\nscript = ExtResource(\"1_menu\")\n\n[node name=\"VBoxContainer\" type=\"VBoxContainer\" parent=\".\"]\nlayout_mode = 1\nanchors_preset = 8\nanchor_left = 0.5\nanchor_top = 0.5\nanchor_right = 0.5\nanchor_bottom = 0.5\noffset_left = -120.0\noffset_top = -80.0\noffset_right = 120.0\noffset_bottom = 80.0\ngrow_horizontal = 2\ngrow_vertical = 2\n\n[node name=\"TitleLabel\" type=\"Label\" parent=\"VBoxContainer\"]\nlayout_mode = 2\ntext = \"PERCORSO A OSTACOLI\"\nhorizontal_alignment = 1\n\n[node name=\"RecordLabel\" type=\"Label\" parent=\"VBoxContainer\"]\nlayout_mode = 2\ntext = \"Miglior tempo: --\"\nhorizontal_alignment = 1\n\n[node name=\"StartButton\" type=\"Button\" parent=\"VBoxContainer\"]\nlayout_mode = 2\ntext = \"Gioca\"\n\n[node name=\"QuitButton\" type=\"Button\" parent=\"VBoxContainer\"]\nlayout_mode = 2\ntext = \"Esci\"\n"
       },
@@ -62,7 +86,7 @@
       },
       {
        "percorso": "main.gd",
-       "contenuto": "extends Node3D\n\nconst SAVE_PATH := \"user://best_time.json\"\n\n@onready var time_label: Label = $HUD/TimeLabel\n@onready var collectible_label: Label = $HUD/CollectibleLabel\n@onready var pause_menu: PanelContainer = $HUD/PauseMenu\n@onready var win_screen: PanelContainer = $HUD/WinScreen\n@onready var record_label: Label = $HUD/WinScreen/VBoxContainer/RecordLabel\n@onready var restart_button: Button = $HUD/WinScreen/VBoxContainer/RestartButton\n@onready var win_menu_button: Button = $HUD/WinScreen/VBoxContainer/WinMenuButton\n@onready var finish_area: Area3D = $FinishArea\n\nvar elapsed_time: float = 0.0\nvar collectibles_count: int = 0\nvar is_finished: bool = false\n\n\nfunc _ready() -> void:\n\t_update_time_display()\n\t_update_collectibles_display()\n\n\tif finish_area:\n\t\tfinish_area.body_entered.connect(_on_finish_area_body_entered)\n\n\tfor col in get_tree().get_nodes_in_group(\"collectibles\"):\n\t\tif col is Area3D:\n\t\t\tcol.body_entered.connect(_on_collectible_body_entered.bind(col))\n\n\tif restart_button:\n\t\trestart_button.pressed.connect(_on_restart_pressed)\n\tif win_menu_button:\n\t\twin_menu_button.pressed.connect(_on_win_menu_pressed)\n\n\nfunc _process(delta: float) -> void:\n\tif not is_finished:\n\t\telapsed_time += delta\n\t\t_update_time_display()\n\n\nfunc _unhandled_input(event: InputEvent) -> void:\n\tif event.is_action_pressed(\"pause\") and not is_finished:\n\t\tif pause_menu and pause_menu.has_method(\"pause\"):\n\t\t\tpause_menu.pause()\n\n\nfunc add_collectible() -> void:\n\tcollectibles_count += 1\n\t_update_collectibles_display()\n\n\nfunc _on_collectible_body_entered(body: Node3D, _col: Area3D) -> void:\n\tif body is CharacterBody3D:\n\t\tadd_collectible()\n\n\nfunc _update_time_display() -> void:\n\tif time_label:\n\t\ttime_label.text = \"Tempo: %.1f s\" % elapsed_time\n\n\nfunc _update_collectibles_display() -> void:\n\tif collectible_label:\n\t\tcollectible_label.text = \"Oggetti: %d\" % collectibles_count\n\n\nfunc _on_finish_area_body_entered(body: Node3D) -> void:\n\tif is_finished:\n\t\treturn\n\tif body is CharacterBody3D:\n\t\tis_finished = true\n\t\t_save_record(elapsed_time)\n\t\tvar best := _load_best_time()\n\t\tif record_label:\n\t\t\trecord_label.text = \"Miglior tempo: %.1f s\" % best\n\t\tif win_screen:\n\t\t\twin_screen.visible = true\n\t\tInput.mouse_mode = Input.MOUSE_MODE_VISIBLE\n\n\nfunc _save_record(new_time: float) -> void:\n\tvar best := _load_best_time()\n\tif best <= 0.0 or new_time < best:\n\t\tbest = new_time\n\t\tvar file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)\n\t\tif file:\n\t\t\tvar data := {\"best_time\": best}\n\t\t\tfile.store_string(JSON.stringify(data))\n\t\t\tfile.close()\n\n\nfunc _load_best_time() -> float:\n\tif not FileAccess.file_exists(SAVE_PATH):\n\t\treturn -1.0\n\tvar file := FileAccess.open(SAVE_PATH, FileAccess.READ)\n\tif not file:\n\t\treturn -1.0\n\tvar text := file.get_as_text()\n\tfile.close()\n\tvar parsed = JSON.parse_string(text)\n\tif typeof(parsed) == TYPE_DICTIONARY and parsed.has(\"best_time\"):\n\t\treturn float(parsed[\"best_time\"])\n\treturn -1.0\n\n\nfunc _on_restart_pressed() -> void:\n\tget_tree().paused = false\n\tget_tree().reload_current_scene()\n\n\nfunc _on_win_menu_pressed() -> void:\n\tget_tree().paused = false\n\tget_tree().change_scene_to_file(\"res://menu.tscn\")\n"
+       "contenuto": "extends Node3D\n\nconst SAVE_PATH := \"user://best_time.json\"\n\n@onready var time_label: Label = $HUD/TimeLabel\n@onready var collectible_label: Label = $HUD/CollectibleLabel\n@onready var pause_menu: PanelContainer = $HUD/PauseMenu\n@onready var win_screen: PanelContainer = $HUD/WinScreen\n@onready var record_label: Label = $HUD/WinScreen/VBoxContainer/RecordLabel\n@onready var restart_button: Button = $HUD/WinScreen/VBoxContainer/RestartButton\n@onready var win_menu_button: Button = $HUD/WinScreen/VBoxContainer/WinMenuButton\n@onready var finish_area: Area3D = $FinishArea\n\nvar elapsed_time: float = 0.0\nvar collectibles_count: int = 0\nvar is_finished: bool = false\n\n\nfunc _ready() -> void:\n\t_update_time_display()\n\t_update_collectibles_display()\n\n\tif finish_area:\n\t\tfinish_area.body_entered.connect(_on_finish_area_body_entered)\n\n\tfor col in get_tree().get_nodes_in_group(\"collectibles\"):\n\t\tif col is Area3D:\n\t\t\tcol.body_entered.connect(_on_collectible_body_entered.bind(col))\n\n\tif restart_button:\n\t\trestart_button.pressed.connect(_on_restart_pressed)\n\tif win_menu_button:\n\t\twin_menu_button.pressed.connect(_on_win_menu_pressed)\n\n\nfunc _process(delta: float) -> void:\n\tif not is_finished:\n\t\telapsed_time += delta\n\t\t_update_time_display()\n\n\nfunc _input(event: InputEvent) -> void:\n\tif event.is_action_pressed(\"pause\") and not is_finished:\n\t\tif pause_menu and pause_menu.has_method(\"pause\"):\n\t\t\tpause_menu.pause()\n\n\nfunc add_collectible() -> void:\n\tcollectibles_count += 1\n\t_update_collectibles_display()\n\n\nfunc _on_collectible_body_entered(body: Node3D, _col: Area3D) -> void:\n\tif body is CharacterBody3D:\n\t\tadd_collectible()\n\n\nfunc _update_time_display() -> void:\n\tif time_label:\n\t\ttime_label.text = \"Tempo: %.1f s\" % elapsed_time\n\n\nfunc _update_collectibles_display() -> void:\n\tif collectible_label:\n\t\tcollectible_label.text = \"Oggetti: %d\" % collectibles_count\n\n\nfunc _on_finish_area_body_entered(body: Node3D) -> void:\n\tif is_finished:\n\t\treturn\n\tif body is CharacterBody3D:\n\t\tis_finished = true\n\t\t_save_record(elapsed_time)\n\t\tvar best := _load_best_time()\n\t\tif record_label:\n\t\t\trecord_label.text = \"Miglior tempo: %.1f s\" % best\n\t\tif win_screen:\n\t\t\twin_screen.visible = true\n\t\tInput.mouse_mode = Input.MOUSE_MODE_VISIBLE\n\n\nfunc _save_record(new_time: float) -> void:\n\tvar best := _load_best_time()\n\tif best <= 0.0 or new_time < best:\n\t\tbest = new_time\n\t\tvar file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)\n\t\tif file:\n\t\t\tvar data := {\"best_time\": best}\n\t\t\tfile.store_string(JSON.stringify(data))\n\t\t\tfile.close()\n\n\nfunc _load_best_time() -> float:\n\tif not FileAccess.file_exists(SAVE_PATH):\n\t\treturn -1.0\n\tvar file := FileAccess.open(SAVE_PATH, FileAccess.READ)\n\tif not file:\n\t\treturn -1.0\n\tvar text := file.get_as_text()\n\tfile.close()\n\tvar parsed = JSON.parse_string(text)\n\tif typeof(parsed) == TYPE_DICTIONARY and parsed.has(\"best_time\"):\n\t\treturn float(parsed[\"best_time\"])\n\treturn -1.0\n\n\nfunc _on_restart_pressed() -> void:\n\tget_tree().paused = false\n\tget_tree().reload_current_scene()\n\n\nfunc _on_win_menu_pressed() -> void:\n\tget_tree().paused = false\n\tget_tree().change_scene_to_file(\"res://menu.tscn\")\n"
       },
       {
        "percorso": "main.tscn",
@@ -70,9 +94,43 @@
       }
      ],
      "progetto": {
-      "nome": "",
+      "nome": "Percorso a ostacoli",
       "scenaPrincipale": "res://menu.tscn",
       "azioni": [
+       {
+        "nome": "move_forward",
+        "tasti": [
+         "W",
+         "Up"
+        ]
+       },
+       {
+        "nome": "move_backward",
+        "tasti": [
+         "S",
+         "Down"
+        ]
+       },
+       {
+        "nome": "move_left",
+        "tasti": [
+         "A",
+         "Left"
+        ]
+       },
+       {
+        "nome": "move_right",
+        "tasti": [
+         "D",
+         "Right"
+        ]
+       },
+       {
+        "nome": "jump",
+        "tasti": [
+         "Space"
+        ]
+       },
        {
         "nome": "pause",
         "tasti": [
@@ -90,19 +148,21 @@
     }
    },
    "genere": "da-zero",
-   "correzioni": 0,
+   "correzioni": 1,
    "semplificato": false,
    "problemi": [
     "la soluzione di riferimento NON supera le verifiche in Godot 4.7.\nControlli falliti:\n  - Premendo l'azione pause il gioco deve mettersi in pausa (get_tree().paused = true)\n  - Quando il gioco è in pausa, il nodo PauseMenu deve diventare visibile\nDecidi se è sbagliata la soluzione o la verifica, e correggi quella sbagliata. La consegna, le verifiche e la soluzione devono dire la stessa cosa."
    ],
    "modelli": [
-    "gemini/gemini-3.7-flash"
+    "gemini/gemini-3.7-flash",
+    "gemini/gemini-flash-lite-latest"
    ]
   }
  },
  "avvisi": [],
  "modelli": [
-  "gemini/gemini-3.7-flash"
+  "gemini/gemini-3.7-flash",
+  "gemini/gemini-flash-lite-latest"
  ],
  "teoria": {
   "titolo": "Progetto «Percorso a ostacoli» – tappa 3: gioco completo",
