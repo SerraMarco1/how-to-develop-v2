@@ -12,3 +12,4 @@
 {"quando":1795940921154,"modello":"gemini-3.7-flash","ruolo":"scrittore","slug":"progetto-percorso-3","ok":true,"contata":true,"durataMs":315710,"tokenInput":15334,"tokenOutput":9352,"ragionamento":30681}
 {"quando":1795941245141,"modello":"gemini-flash-lite-latest","ruolo":"ritocco","slug":"progetto-percorso-3","ok":true,"contata":true,"durataMs":34725,"tokenInput":18066,"tokenOutput":11780,"ragionamento":6685}
 {"quando":1795941287177,"modello":"gemini-flash-latest","ruolo":"scrittore","slug":"progetto-percorso-3","ok":true,"contata":true,"durataMs":384309,"tokenInput":18063,"tokenOutput":11716,"ragionamento":33131}
+{"quando":1795941678579,"modello":"gemini-3.6-flash","ruolo":"scrittore","slug":"progetto-percorso-3","ok":true,"contata":true,"durataMs":93758,"tokenInput":18549,"tokenOutput":10408,"ragionamento":9837}
